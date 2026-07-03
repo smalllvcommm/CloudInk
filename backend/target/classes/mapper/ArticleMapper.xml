@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudink.backend.mapper.ArticleMapper">
+
+    <select id="findByCategory" resultType="com.cloudink.backend.entity.Article">
+        SELECT * FROM article WHERE category_id = #{categoryId} AND status = 'published' ORDER BY create_time DESC
+    </select>
+
+    <select id="search" resultType="com.cloudink.backend.entity.Article">
+        SELECT * FROM article WHERE status = 'published' AND (title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%')) ORDER BY create_time DESC
+    </select>
+
+    <select id="findRecentArticles" resultType="com.cloudink.backend.entity.Article">
+        SELECT * FROM article WHERE status = 'published' ORDER BY create_time DESC LIMIT #{limit}
+    </select>
+
+    <select id="findByTag" resultType="com.cloudink.backend.entity.Article">
+        SELECT a.* FROM article a
+        JOIN article_tag at ON a.id = at.article_id
+        WHERE at.tag_id = #{tagId} AND a.status = 'published'
+        ORDER BY a.create_time DESC
+    </select>
+</mapper>
