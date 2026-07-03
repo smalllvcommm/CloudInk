@@ -24,8 +24,8 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
     @Override
     public boolean register(SysUser user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRole((byte) 1);
-        user.setStatus((byte) 1);
+        user.setRole(1);
+        user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
         user.setUpdateTime(LocalDateTime.now());
         return save(user);

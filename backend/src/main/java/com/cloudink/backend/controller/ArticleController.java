@@ -23,8 +23,19 @@ public class ArticleController {
         article.setTitle((String) request.get("title"));
         article.setContent((String) request.get("content"));
         article.setSummary((String) request.get("summary"));
-        article.setCategoryId(((Number) request.get("categoryId")).longValue());
-        article.setUserId(((Number) request.get("userId")).longValue());
+        
+        Object categoryIdObj = request.get("categoryId");
+        if (categoryIdObj != null) {
+            article.setCategoryId(((Number) categoryIdObj).longValue());
+        }
+        
+        Object userIdObj = request.get("userId");
+        if (userIdObj != null) {
+            article.setUserId(((Number) userIdObj).longValue());
+        } else {
+            article.setUserId(1L);
+        }
+        
         article.setStatus((String) request.get("status"));
         article.setCover((String) request.get("cover"));
 
@@ -53,7 +64,12 @@ public class ArticleController {
         if (request.containsKey("title")) article.setTitle((String) request.get("title"));
         if (request.containsKey("content")) article.setContent((String) request.get("content"));
         if (request.containsKey("summary")) article.setSummary((String) request.get("summary"));
-        if (request.containsKey("categoryId")) article.setCategoryId(((Number) request.get("categoryId")).longValue());
+        if (request.containsKey("categoryId")) {
+            Object categoryIdObj = request.get("categoryId");
+            if (categoryIdObj != null) {
+                article.setCategoryId(((Number) categoryIdObj).longValue());
+            }
+        }
         if (request.containsKey("status")) article.setStatus((String) request.get("status"));
         if (request.containsKey("cover")) article.setCover((String) request.get("cover"));
 

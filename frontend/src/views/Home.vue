@@ -1,98 +1,101 @@
-<script setup lang="ts">import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
-import { articleApi, type Article } from '@/api/article';
-import { categoryApi, type Category } from '@/api/category';
-import { tagApi, type Tag } from '@/api/tag';
-const router = useRouter();
-const authStore = useAuthStore();
-const articles = ref<Article[]>([]);
-const categories = ref<Category[]>([]);
-const tags = ref<Tag[]>([]);
-const loading = ref(true);
-const searchQuery = ref('');
-const selectedCategory = ref<number | null>(null);
-const currentPage = ref(1);
-const totalPages = ref(1);
-const totalCount = ref(0);
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { articleApi, type Article } from '@/api/article'
+import { categoryApi, type Category } from '@/api/category'
+import { tagApi, type Tag } from '@/api/tag'
+
+const router = useRouter()
+
+const articles = ref<Article[]>([])
+const categories = ref<Category[]>([])
+const tags = ref<Tag[]>([])
+const loading = ref(true)
+const searchQuery = ref('')
+const selectedCategory = ref<number | null>(null)
+const currentPage = ref(1)
+const totalPages = ref(1)
+const totalCount = ref(0)
+
 onMounted(() => {
- authStore.initAuth();
- fetchArticles();
- fetchCategories();
- fetchTags();
-});
+  fetchArticles()
+  fetchCategories()
+  fetchTags()
+})
+
 const fetchArticles = async () => {
- try {
- loading.value = true;
- const response: any = await articleApi.list({
- page: currentPage.value - 1,
- size: 10,
- categoryId: selectedCategory.value || undefined,
- keyword: searchQuery.value || undefined
- });
- if (response.code === 200) {
- articles.value = response.data.records || [];
- totalPages.value = response.data.pages || 1;
- totalCount.value = response.data.total || 0;
- }
- }
- catch (err) {
- console.error('获取文章失败:', err);
- }
- finally {
- loading.value = false;
- }
-};
+  try {
+    loading.value = true
+    const response: any = await articleApi.list({
+      page: currentPage.value - 1,
+      size: 10,
+      categoryId: selectedCategory.value || undefined,
+      keyword: searchQuery.value || undefined
+    })
+    if (response.code === 200) {
+      articles.value = response.data.records || []
+      totalPages.value = response.data.pages || 1
+      totalCount.value = response.data.total || 0
+    }
+  } catch (err) {
+    console.error('获取文章失败:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
 const fetchCategories = async () => {
- try {
- const response: any = await categoryApi.list();
- if (response.code === 200) {
- categories.value = response.data || [];
- }
- }
- catch (err) {
- console.error('获取分类失败:', err);
- }
-};
+  try {
+    const response: any = await categoryApi.list()
+    if (response.code === 200) {
+      categories.value = response.data || []
+    }
+  } catch (err) {
+    console.error('获取分类失败:', err)
+  }
+}
+
 const fetchTags = async () => {
- try {
- const response: any = await tagApi.hot(10);
- if (response.code === 200) {
- tags.value = response.data || [];
- }
- }
- catch (err) {
- console.error('获取标签失败:', err);
- }
-};
+  try {
+    const response: any = await tagApi.hot(10)
+    if (response.code === 200) {
+      tags.value = response.data || []
+    }
+  } catch (err) {
+    console.error('获取标签失败:', err)
+  }
+}
+
 const handleSearch = () => {
- currentPage.value = 1;
- fetchArticles();
-};
+  currentPage.value = 1
+  fetchArticles()
+}
+
 const handleCategoryChange = (categoryId: number | null) => {
- selectedCategory.value = categoryId;
- currentPage.value = 1;
- fetchArticles();
-};
+  selectedCategory.value = categoryId
+  currentPage.value = 1
+  fetchArticles()
+}
+
 const handlePageChange = (page: number) => {
- currentPage.value = page;
- fetchArticles();
-};
-const handleLogout = () => {
- authStore.logout();
-};
+  currentPage.value = page
+  fetchArticles()
+}
+
 const formatDate = (dateStr: string) => {
- const date = new Date(dateStr);
- return date.toLocaleDateString('zh-CN', {
- year: 'numeric',
- month: 'long',
- day: 'numeric'
- });
-};
+  const date = new Date(dateStr)
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
+}
+
 const handleArticleClick = (id: number) => {
- router.push(`/article/${id}`);
-};
-const displayedArticles = computed(() => articles.value);
+  router.push(`/article/${id}`)
+}
+
+const displayedArticles = computed(() => articles.value)
 </script>
 
 <template>
@@ -104,17 +107,6 @@ const displayedArticles = computed(() => articles.value);
         </div>
         <div class="navbar-links">
           <a href="/" class="nav-link">首页</a>
-          <a href="/admin" class="nav-link">管理后台</a>
-        </div>
-        <div class="navbar-user">
-          <template v-if="authStore.isAuthenticated">
-            <span class="user-name">{{ authStore.user?.username }}</span>
-            <button class="logout-btn" @click="handleLogout">退出</button>
-          </template>
-          <template v-else>
-            <a href="/login" class="auth-btn">登录</a>
-            <a href="/register" class="auth-btn">注册</a>
-          </template>
         </div>
       </div>
     </nav>
@@ -288,42 +280,6 @@ const displayedArticles = computed(() => articles.value);
 
 .nav-link:hover {
   color: #fff;
-}
-
-.navbar-user {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.user-name {
-  color: #fff;
-  font-weight: 500;
-}
-
-.logout-btn, .auth-btn {
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-
-.logout-btn {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-
-.logout-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.auth-btn {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-
-.auth-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
 }
 
 .hero-section {

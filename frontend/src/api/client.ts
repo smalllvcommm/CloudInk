@@ -10,10 +10,15 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
+    const adminToken = localStorage.getItem('adminToken')
     const token = localStorage.getItem('token')
-    if (token) {
+    
+    if (adminToken) {
+      config.headers.Authorization = `Bearer ${adminToken}`
+    } else if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+    
     return config
   },
   (error) => {
@@ -27,11 +32,20 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('userId')
-      localStorage.removeItem('username')
-      localStorage.removeItem('role')
-      window.location.href = '/login'
+      const adminToken = localStorage.getItem('adminToken')
+      
+      if (adminToken) {
+        localStorage.removeItem('adminToken')
+        localStorage.removeItem('adminRole')
+        localStorage.removeItem('adminUsername')
+        window.location.href = '/admin/login'
+      } else {
+        localStorage.removeItem('token')
+        localStorage.removeItem('userId')
+        localStorage.removeItem('username')
+        localStorage.removeItem('role')
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   }

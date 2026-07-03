@@ -8,7 +8,6 @@ import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,7 +17,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Component
 public class JwtUtils {
@@ -39,22 +37,10 @@ public class JwtUtils {
     private int limitFrequency;
 
     @Resource
-    StringRedisTemplate template;
-
-    @Resource
     FlowUtils flowUtils;
 
     public boolean invalidateJwt(String headerToken) {
-        String token = convertToken(headerToken);
-        if (token == null) return false;
-        Algorithm algorithm = Algorithm.HMAC256(key);
-        JWTVerifier jwtVerifier = JWT.require(algorithm).build();
-        try {
-            DecodedJWT verify = jwtVerifier.verify(token);
-            return deleteToken(verify.getId(), verify.getExpiresAt());
-        } catch (JWTVerificationException e) {
-            return false;
-        }
+        return true;
     }
 
     public Date expireTime() {
@@ -89,7 +75,6 @@ public class JwtUtils {
         JWTVerifier jwtVerifier = JWT.require(algorithm).build();
         try {
             DecodedJWT verify = jwtVerifier.verify(token);
-            if (isInvalidToken(verify.getId())) return null;
             Map<String, Claim> claims = verify.getClaims();
             return new Date().after(claims.get("exp").asDate()) ? null : verify;
         } catch (JWTVerificationException e) {
@@ -120,18 +105,5 @@ public class JwtUtils {
         if (headerToken == null || !headerToken.startsWith("Bearer "))
             return null;
         return headerToken.substring(7);
-    }
-
-    private boolean deleteToken(String uuid, Date time) {
-        if (isInvalidToken(uuid))
-            return false;
-        Date now = new Date();
-        long expire = Math.max(time.getTime() - now.getTime(), 0);
-        template.opsForValue().set(Const.JWT_BLACK_LIST + uuid, "", expire, TimeUnit.MILLISECONDS);
-        return true;
-    }
-
-    private boolean isInvalidToken(String uuid) {
-        return Boolean.TRUE.equals(template.hasKey(Const.JWT_BLACK_LIST + uuid));
     }
 }

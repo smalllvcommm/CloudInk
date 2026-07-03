@@ -9,19 +9,14 @@ const router = createRouter({
       component: () => import('@/views/Home.vue')
     },
     {
-      path: '/login',
-      name: 'Login',
-      component: () => import('@/views/auth/Login.vue')
-    },
-    {
-      path: '/register',
-      name: 'Register',
-      component: () => import('@/views/auth/Register.vue')
-    },
-    {
       path: '/article/:id',
       name: 'ArticleDetail',
       component: () => import('@/views/ArticleDetail.vue')
+    },
+    {
+      path: '/admin/login',
+      name: 'AdminLogin',
+      component: () => import('@/views/admin/AdminLogin.vue')
     },
     {
       path: '/admin',

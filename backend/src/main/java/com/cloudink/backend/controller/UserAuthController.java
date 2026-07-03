@@ -3,12 +3,18 @@ package com.cloudink.backend.controller;
 import com.cloudink.backend.entity.Result;
 import com.cloudink.backend.entity.SysUser;
 import com.cloudink.backend.service.IUserService;
+import com.cloudink.backend.utils.JwtUtils;
 import jakarta.annotation.Resource;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -21,6 +27,9 @@ public class UserAuthController {
     @Resource
     PasswordEncoder passwordEncoder;
 
+    @Resource
+    JwtUtils jwtUtils;
+
     @PostMapping("/register")
     public Result<Void> register(@RequestBody RegisterRequest request) {
         if (userService.findSysUserByName(request.getUsername()) != null) {
@@ -31,8 +40,8 @@ public class UserAuthController {
         user.setUsername(request.getUsername());
         user.setPassword(request.getPassword());
         user.setEmail(request.getEmail());
-        user.setRole((byte) 1);
-        user.setStatus((byte) 1);
+        user.setRole(1);
+        user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
         user.setUpdateTime(LocalDateTime.now());
 
@@ -56,12 +65,18 @@ public class UserAuthController {
             return Result.forbidden("账号已被禁用");
         }
 
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority(user.getRole() == 0 ? "ADMIN" : "USER"));
+        UserDetails userDetails = new User(user.getUsername(), user.getPassword(), authorities);
+        String token = jwtUtils.createJwt(userDetails, user.getUsername(), user.getId());
+
         Map<String, Object> data = new HashMap<>();
         data.put("id", user.getId());
         data.put("username", user.getUsername());
         data.put("email", user.getEmail());
         data.put("avatar", user.getAvatar());
         data.put("role", user.getRole());
+        data.put("token", token);
 
         return Result.success("登录成功", data);
     }

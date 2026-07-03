@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const route = useRoute()
-const authStore = useAuthStore()
+const username = ref('')
 
 onMounted(() => {
-  authStore.initAuth()
-  if (!authStore.isAuthenticated) {
-    router.push('/login')
+  const adminToken = localStorage.getItem('adminToken')
+  const adminUsername = localStorage.getItem('adminUsername')
+  
+  if (!adminToken) {
+    router.push('/admin/login')
+    return
   }
+  
+  username.value = adminUsername || ''
 })
 
 const handleLogout = () => {
-  authStore.logout()
-  router.push('/login')
+  localStorage.removeItem('adminToken')
+  localStorage.removeItem('adminRole')
+  localStorage.removeItem('adminUsername')
+  router.push('/admin/login')
 }
 
 const navItems = [
@@ -60,7 +66,7 @@ const navItems = [
         <div class="top-bar-content">
           <h1>{{ route.meta.title || '管理后台' }}</h1>
           <div class="user-info">
-            <span>{{ authStore.user?.username }}</span>
+            <span>{{ username }}</span>
           </div>
         </div>
       </header>
